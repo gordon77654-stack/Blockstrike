@@ -36,8 +36,8 @@ export class WorldRenderer {
   }
 
   buildLighting() {
-    this.scene.add(new THREE.HemisphereLight(0xa9d4dd, 0x403a32, 1.55));
-    const sun = new THREE.DirectionalLight(0xffd7a1, 3.1);
+    this.scene.add(new THREE.HemisphereLight(0xa9d4dd, 0x51483d, 2.15));
+    const sun = new THREE.DirectionalLight(0xffd7a1, 4.0);
     sun.position.set(-14, 24, -10);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -56,7 +56,8 @@ export class WorldRenderer {
 
   buildRifle() {
     this.rifle = new THREE.Group();
-    this.rifle.position.set(.39, -.32, -.72);
+    this.rifle.position.set(.34, -.34, -.96);
+    this.rifle.scale.setScalar(.72);
     this.camera.add(this.rifle);
     const steel = new THREE.MeshStandardMaterial({ color: 0x334348, metalness: .78, roughness: .3 });
     const edge = new THREE.MeshStandardMaterial({ color: 0x879994, metalness: .82, roughness: .25 });
@@ -128,6 +129,8 @@ export class WorldRenderer {
     this.wallPickMeshes.length = 0;
     const mats = MaterialFactory.create(arena.colors);
     this.textures = { floor: canvasTexture(mats.floor, [arena.w / 3, arena.h / 3]), sky: canvasTexture(mats.sky) };
+    this.scene.background = new THREE.Color(0x89b2bc);
+    this.scene.fog = new THREE.Fog(0x899c95, 32, 100);
     const floorMat = new THREE.MeshStandardMaterial({ map: this.textures.floor, roughness: .94, metalness: .02 });
     const floor = new THREE.Mesh(new THREE.PlaneGeometry(arena.w, arena.h), floorMat);
     floor.rotation.x = -Math.PI / 2; floor.position.set(arena.w / 2 - .5, -.06, arena.h / 2 - .5); floor.receiveShadow = true; this.world.add(floor);
@@ -159,8 +162,13 @@ export class WorldRenderer {
       const post = new THREE.Mesh(postGeo, postMat); post.position.set(x, .55, z); post.castShadow = true; this.world.add(post);
       const lamp = new THREE.PointLight(0xffb15c, 8, 8, 2); lamp.position.set(x, 3, z); this.world.add(lamp);
     }
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(180, 48, 24), new THREE.MeshBasicMaterial({ map: this.textures.sky, side: THREE.BackSide, fog: false }));
-    sky.position.y = 18; this.world.add(sky);
+    const skylineMat = new THREE.MeshBasicMaterial({ color: 0x50696a });
+    for (const [x, z, width, height] of [[4, -7, 2.2, 12], [10, -9, 3.5, 9], [19, -8, 2.4, 15], [27, -10, 4, 11], [-5, 7, 3, 10], [36, 12, 3.5, 13]]) {
+      const block = new THREE.Mesh(new THREE.BoxGeometry(width, height, 1.4), skylineMat);
+      block.position.set(x, height / 2 - .5, z); this.world.add(block);
+      const stack = new THREE.Mesh(new THREE.CylinderGeometry(.25, .32, height + 4, 8), skylineMat);
+      stack.position.set(x + width * .38, (height + 4) / 2 - .4, z - .5); this.world.add(stack);
+    }
     this.scene.add(this.world);
     this.targetViews = targetItems.map(t => this.makeTarget(t));
   }
