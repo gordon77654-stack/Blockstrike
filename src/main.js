@@ -1,4 +1,4 @@
-import { Game } from './game.js?build=add5c14';
+import { Game } from './game.js?build=enemyfix1';
 
 window.addEventListener('DOMContentLoaded', () => {
   try {

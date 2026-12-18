@@ -18,11 +18,11 @@ export class TargetManager {
       if (!t.active) { t.respawn -= dt; if (t.respawn <= 0) Object.assign(t, this.create(t.homeX, t.homeY)); continue; }
       const dx = player ? player.x - t.x : 0, dy = player ? player.y - t.y : 0, distance = Math.hypot(dx, dy);
       t.attack -= dt;
-      if (player && distance < 15 && t.attack <= 0) { attack(t, distance); t.attack = 1.25 + Math.random() * .8; }
+      if (player && distance < 18 && t.attack <= 0) { attack(t, distance); t.attack = .85 + Math.random() * .35; }
       t.turn -= dt;
-      if (t.turn <= 0) { t.walk = player && distance < 11 ? Math.atan2(dy, dx) : t.walk + (Math.random() - .5) * 2.8; t.turn = .8 + Math.random() * 1.4; }
+      if (t.turn <= 0) { t.walk = player && distance > 7 ? Math.atan2(dy, dx) : player && distance < 4 ? Math.atan2(-dy, -dx) : t.walk + (Math.random() - .5) * 2.8; t.turn = .35 + Math.random() * .45; }
       const nx = t.x + Math.cos(t.walk) * t.speed * dt, ny = t.y + Math.sin(t.walk) * t.speed * dt;
-      if (!this.map.solid(nx, ny) && Math.hypot(nx - t.homeX, ny - t.homeY) < 5) { t.x = nx; t.y = ny; } else { t.walk += Math.PI * .65; t.turn = .5; }
+      if (!this.map.solid(nx, ny) && (!player || Math.hypot(nx - player.x, ny - player.y) > 2.4)) { t.x = nx; t.y = ny; } else { t.walk += Math.PI * .65; t.turn = .2; }
     }
   }
 }

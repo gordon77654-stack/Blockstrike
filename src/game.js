@@ -171,24 +171,30 @@ export class Game {
           document.querySelector('#notice').textContent = '';
         }
       }
-      this.player.update(dt);
+      if (!this.respawnTimer) this.player.update(dt);
       this.targets.update(dt, this.player, (enemy, distance) => this.enemyAttack(enemy, distance));
       this.weapon.update(dt);
       this.hud.update(dt); this.hud.ammo(this.weapon);
-      document.querySelector('#notice').textContent = this.weapon.reloading ? 'RELOADING' : this.lockFailed ? 'CLICK GAME TO LOCK MOUSE' : '';
+      document.querySelector('#notice').textContent = this.respawnTimer ? 'ELIMINATED — RESPAWNING' : this.weapon.reloading ? 'RELOADING' : this.lockFailed ? 'CLICK GAME TO LOCK MOUSE' : '';
     }
     this.world.render(this);
     requestAnimationFrame(time => this.loop(time));
   }
 
   enemyAttack(enemy, distance) {
-    if (distance > 14 || this.respawnTimer > 0) return;
-    if (this.map.collision.blocked((this.player.x + enemy.x) / 2, (this.player.y + enemy.y) / 2, .15)) return;
-    this.health = Math.max(0, this.health - 8);
+    if (distance > 18 || this.respawnTimer > 0) return;
+    const steps = Math.ceil(distance * 4);
+    for (let i = 1; i < steps; i++) {
+      const x = enemy.x + (this.player.x - enemy.x) * i / steps;
+      const y = enemy.y + (this.player.y - enemy.y) * i / steps;
+      if (this.map.arena.solid(x, y)) return;
+    }
+    this.health = Math.max(0, this.health - 10);
     document.querySelector('#health').textContent = this.health;
     document.querySelector('#healthbar').style.width = `${this.health}%`;
     document.body.classList.add('damage-taken');
-    setTimeout(() => document.body.classList.remove('damage-taken'), 120);
+    clearTimeout(this.damageFlashTimer);
+    this.damageFlashTimer = setTimeout(() => document.body.classList.remove('damage-taken'), 220);
     if (this.health === 0) {
       this.respawnTimer = 2.1;
       this.player.active = false;

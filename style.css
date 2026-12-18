@@ -2,3 +2,5 @@
 @keyframes rise{to{transform:translateY(-42px);opacity:0}}
 body.playing #menu{pointer-events:none}body.playing #screen{touch-action:none}
 body.mouse-locked,body.mouse-locked *{cursor:none!important}
+
+body.damage-taken:after{content:"";position:fixed;inset:0;pointer-events:none;z-index:2;background:radial-gradient(ellipse at center,transparent 35%,#a91f20bb 100%);animation:damageFade .22s ease-out forwards}@keyframes damageFade{to{opacity:0}}
