@@ -5,6 +5,7 @@ export class ContainerTerminal {
     this.h = 32;
     this.playerSpawn = { x: 16, y: 28 };
     this.targetSpawns = [[16, 9], [7, 16], [24, 16], [11, 21], [20, 22], [16, 14]];
+    this.targetLocations = this.targetSpawns.concat([[5, 12], [26, 18], [10, 23], [22, 8], [6, 21], [25, 24], [14, 18], [19, 12]]);
     this.grid = Array.from({ length: this.h }, (_, y) =>
       Array.from({ length: this.w }, (_, x) =>
         x === 0 || y === 0 || x === this.w - 1 || y === this.h - 1 ? 1 : 0

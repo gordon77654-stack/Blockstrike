@@ -28,6 +28,11 @@ export class Game {
     this.menu = new MainMenu(this);
     this.settingsMenu = new SettingsMenu(this);
     this.running = false;
+    this.health = 100;
+    this.score = 0;
+    this.respawnTimer = 0;
+    this.weaponMode = 'rifle';
+    this.matchStarted = false;
     this.lockFailed = false;
     this.last = 0;
     this.shots = [];
@@ -45,6 +50,9 @@ export class Game {
       this.fire();
     });
     document.addEventListener('keydown', event => {
+      if (event.code === 'Digit1') this.weaponMode = 'rifle';
+      if (event.code === 'Digit2') this.weaponMode = 'knife';
+      if (event.code === 'KeyF' && this.running) this.melee();
       if (event.code === 'KeyR' && this.running) {
         this.weapon.reload(); this.audio.reload();
         document.querySelector('#notice').textContent = 'RELOADING';
@@ -107,15 +115,36 @@ export class Game {
   }
 
   fire() {
+    if (this.weaponMode === 'knife') return this.melee();
     if (!this.weapon.fire()) return;
     this.audio.gun(); this.shots.push({ life: .08 });
     const target = this.world.castTarget(this);
     if (target) {
       this.audio.hit();
-      if (this.targets.hit(target, Config.weapon.damage)) this.hud.kill();
+      if (this.targets.hit(target, Config.weapon.damage)) { this.hud.kill(); this.score += 100; }
+      this.updateScore();
       this.hitFlash(); this.floatDamage(target);
     }
     this.hud.ammo(this.weapon);
+  }
+
+  melee() {
+    const target = this.world.castTarget(this);
+    if (!target) return;
+    const distance = Math.hypot(target.x - this.player.x, target.y - this.player.y);
+    if (distance > 2.1) return;
+    if (this.targets.hit(target, 55)) { this.hud.kill(); this.score += 150; }
+    else target.hp = Math.max(0, target.hp - 55);
+    this.hitFlash(); this.updateScore(); this.audio.hit();
+  }
+
+  updateScore() {
+    const node = document.querySelector('#score');
+    if (node) node.textContent = String(this.score).padStart(5, '0');
+    const best = Math.max(this.score, Number(localStorage.getItem('bs-best-score') || 0));
+    localStorage.setItem('bs-best-score', String(best));
+    const bestNode = document.querySelector('#bestScore');
+    if (bestNode) bestNode.textContent = String(best).padStart(5, '0');
   }
 
   hitFlash() { const mark = document.querySelector('#hitmark'); mark.style.opacity = 1; setTimeout(() => mark.style.opacity = 0, 110); }
@@ -129,11 +158,41 @@ export class Game {
     const dt = Math.min(.04, (now - this.last) / 1000 || 0);
     this.last = now;
     if (this.running) {
-      this.player.update(dt); this.targets.update(dt); this.weapon.update(dt);
+      if (this.respawnTimer > 0) {
+        this.respawnTimer = Math.max(0, this.respawnTimer - dt);
+        if (!this.respawnTimer) {
+          this.health = 100;
+          this.player.x = this.map.arena.playerSpawn.x;
+          this.player.y = this.map.arena.playerSpawn.y;
+          this.player.z = this.player.vz = 0;
+          this.player.active = true;
+          document.querySelector('#health').textContent = '100';
+          document.querySelector('#healthbar').style.width = '100%';
+          document.querySelector('#notice').textContent = '';
+        }
+      }
+      this.player.update(dt);
+      this.targets.update(dt, this.player, (enemy, distance) => this.enemyAttack(enemy, distance));
+      this.weapon.update(dt);
       this.hud.update(dt); this.hud.ammo(this.weapon);
       document.querySelector('#notice').textContent = this.weapon.reloading ? 'RELOADING' : this.lockFailed ? 'CLICK GAME TO LOCK MOUSE' : '';
     }
     this.world.render(this);
     requestAnimationFrame(time => this.loop(time));
+  }
+
+  enemyAttack(enemy, distance) {
+    if (distance > 14 || this.respawnTimer > 0) return;
+    if (this.map.collision.blocked((this.player.x + enemy.x) / 2, (this.player.y + enemy.y) / 2, .15)) return;
+    this.health = Math.max(0, this.health - 8);
+    document.querySelector('#health').textContent = this.health;
+    document.querySelector('#healthbar').style.width = `${this.health}%`;
+    document.body.classList.add('damage-taken');
+    setTimeout(() => document.body.classList.remove('damage-taken'), 120);
+    if (this.health === 0) {
+      this.respawnTimer = 2.1;
+      this.player.active = false;
+      document.querySelector('#notice').textContent = 'ELIMINATED — RESPAWNING';
+    }
   }
 }
