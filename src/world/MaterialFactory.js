@@ -146,11 +146,16 @@ function makeFloorTexture() {
     ctx.stroke();
   }
   ctx.save();
-  ctx.globalAlpha = .12;
-  ctx.strokeStyle = '#d8d0b4';
-  ctx.lineWidth = 2;
-  ctx.setLineDash([18, 34]);
+  ctx.globalAlpha = .34;
+  ctx.strokeStyle = '#d7c89f';
+  ctx.lineWidth = 3;
+  ctx.setLineDash([15, 25]);
   ctx.beginPath(); ctx.moveTo(0, 128); ctx.lineTo(256, 128); ctx.stroke();
+  ctx.globalAlpha = .25;
+  ctx.strokeStyle = '#252b28';
+  ctx.lineWidth = 1;
+  ctx.setLineDash([]);
+  ctx.beginPath(); ctx.moveTo(0, 133); ctx.lineTo(256, 133); ctx.stroke();
   ctx.restore();
   return canvas;
 }
@@ -176,6 +181,15 @@ function makeSkyTexture() {
     ctx.beginPath(); ctx.ellipse(x, y, width, height, (rand() - .5) * .08, 0, Math.PI * 2); ctx.fill();
   }
   ctx.restore();
+  // Distant refinery silhouettes make the arena feel embedded in a larger site.
+  ctx.fillStyle = '#263b4355';
+  ctx.fillRect(0, 319, 1024, 65);
+  ctx.fillStyle = '#1d343c70';
+  for (const [x, y, w, h] of [[26, 286, 58, 98], [117, 311, 104, 73], [257, 278, 42, 106], [318, 297, 88, 87], [480, 305, 112, 79], [650, 267, 48, 117], [722, 294, 92, 90], [870, 282, 62, 102], [952, 305, 72, 79]]) ctx.fillRect(x, y, w, h);
+  ctx.fillStyle = '#24394088';
+  for (const [x, y, w] of [[32, 275, 9], [272, 263, 11], [667, 251, 9], [891, 266, 10]]) { ctx.fillRect(x, y, w, 133); ctx.fillRect(x - 12, y + 27, w + 24, 5); }
+  ctx.fillStyle = '#e6bb7755';
+  for (const [x, y] of [[133, 330], [152, 330], [333, 316], [354, 316], [740, 315], [762, 315], [880, 304]]) ctx.fillRect(x, y, 7, 5);
   return canvas;
 }
 
