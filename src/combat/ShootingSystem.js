@@ -1,0 +1,1 @@
+export class ShootingSystem{constructor(map,targets){this.map=map;this.targets=targets}cast(x,y,angle,max=20){const c=Math.cos(angle),s=Math.sin(angle);for(let d=.05;d<max;d+=.035){const px=x+c*d,py=y+s*d;if(this.map.solid(px,py))return null;for(const t of this.targets.items)if(t.active&&Math.hypot(t.x-px,t.y-py)<.34)return t}return null}}

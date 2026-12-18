@@ -1,0 +1,1 @@
+import{Weapon}from'./Weapon.js';export class AssaultRifle extends Weapon{constructor(){super();this.name='VX-30 ASSAULT';this.recoil=0;this.flash=0}fire(){if(!super.fire())return false;this.recoil=1;this.flash=.055;return true}update(dt){super.update(dt);this.recoil=Math.max(0,this.recoil-dt*7);this.flash=Math.max(0,this.flash-dt)}}

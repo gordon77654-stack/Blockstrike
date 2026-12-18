@@ -1,0 +1,1 @@
+import{ConcreteYard}from'./ConcreteYard.js';import{CollisionManager}from'./CollisionManager.js';export class MapManager{constructor(){this.arena=new ConcreteYard();this.collision=new CollisionManager(this.arena)}}
