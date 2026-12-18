@@ -8,7 +8,7 @@ import { GameHUD } from './ui/GameHUD.js';
 import { MainMenu } from './ui/MainMenu.js';
 import { SettingsMenu } from './ui/SettingsMenu.js';
 import { AudioManager } from './audio/AudioManager.js';
-import { WorldRenderer } from './rendering/WorldRenderer.js';
+import { WorldRenderer } from './rendering/WorldRenderer.js?rev=744fb1e';
 
 const defaults = { sensitivity: .002, volume: .35, quality: 'high', fov: 78, crosshair: true, crosshairColor: '#f4f4ea', invertLook: false };
 
