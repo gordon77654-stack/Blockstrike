@@ -17,7 +17,7 @@ class PlayerController{constructor(collision,settings,canvas){this.collision=col
 
 
 
-class Weapon{constructor(){this.mag=30;this.reserve=120;this.reloading=0;this.cooldown=0}update(dt){this.cooldown=Math.max(0,this.cooldown-dt);if(this.reloading>0){this.reloading-=dt;if(this.reloading<=0){const n=Math.min(30-this.mag,this.reserve);this.mag+=n;this.reserve-=n}}}reload(){if(!this.reloading&&this.mag<30&&this.reserve>0)this.reloading=1.45}fire(){if(this.reloading||this.cooldown||!this.mag)return false;this.mag--;this.cooldown=.105;return true}}
+class Weapon{constructor(){this.mag=30;this.reserve=120;this.reloading=0;this.cooldown=0}update(dt){this.cooldown=Math.max(0,this.cooldown-dt);if(this.reloading>0){this.reloading-=dt;if(this.reloading<=0){this.reloading=0;const n=Math.min(30-this.mag,this.reserve);this.mag+=n;this.reserve-=n}}}reload(){if(!this.reloading&&this.mag<30&&this.reserve>0)this.reloading=1.45}fire(){if(this.reloading||this.cooldown||!this.mag)return false;this.mag--;this.cooldown=.105;return true}}
 
 class AssaultRifle extends Weapon{constructor(){super();this.name='VX-30 ASSAULT';this.recoil=0;this.flash=0}fire(){if(!super.fire())return false;this.recoil=1;this.flash=.055;return true}update(dt){super.update(dt);this.recoil=Math.max(0,this.recoil-dt*7);this.flash=Math.max(0,this.flash-dt)}}
 
